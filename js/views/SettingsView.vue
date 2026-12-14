@@ -265,7 +265,7 @@ export default {
   <v-main class="settings-view" :aria-label="$gettext('Settings')">
     <v-container>
       <v-sheet class="box scroll">
-        <div class="toolbar">
+        <div class="save-bar">
           <p class="note">
             {{ $gettext('Published pages show the changes after their cache expired') }}
           </p>
@@ -384,7 +384,7 @@ export default {
   overflow-y: auto;
 }
 
-.toolbar {
+.save-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
