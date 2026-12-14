@@ -410,7 +410,7 @@ export default {
   padding: 8px 16px 16px;
 }
 
-.setting:nth-of-type(even) {
+.setting:nth-of-type(odd) {
   background-color: rgba(var(--v-theme-on-surface), 0.04);
 }
 
