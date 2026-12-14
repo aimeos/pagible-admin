@@ -410,8 +410,13 @@ export default {
   padding: 8px 16px 16px;
 }
 
+/* a darker surface color: tinted in the light theme to avoid grey, darkened in the dark theme */
 .setting:nth-of-type(odd) {
-  background-color: rgba(var(--v-theme-on-surface), 0.04);
+  background-color: color-mix(in srgb, rgb(var(--v-theme-surface)) 94%, rgb(var(--v-theme-primary)));
+}
+
+.v-theme--dark .setting:nth-of-type(odd) {
+  background-color: color-mix(in srgb, rgb(var(--v-theme-surface)) 60%, black);
 }
 
 .setting-state {
