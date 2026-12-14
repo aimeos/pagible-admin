@@ -1362,6 +1362,9 @@ msgstr "Tikai elementi valodā %{lang}"
 msgid "Uncategorized"
 msgstr "Neklasificēts"
 
+msgid "Saved, enter a new value to replace it"
+msgstr ""
+
 msgid "General"
 msgstr "Vispārīgi"
 
@@ -1576,9 +1579,6 @@ msgstr "Notīrīt atrašanās vietu"
 
 msgid "Value has invalid format"
 msgstr "Vērtībai ir nederīgs formāts"
-
-msgid "Saved, enter a new value to replace it"
-msgstr ""
 
 msgid "Insert before"
 msgstr "Ievietot pirms"
@@ -2083,10 +2083,6 @@ msgid "main"
 msgstr "Galv. attēls"
 
 msgctxt "settings group"
-msgid "admin"
-msgstr ""
-
-msgctxt "settings group"
 msgid "ai"
 msgstr ""
 
@@ -2094,25 +2090,9 @@ msgctxt "settings group"
 msgid "core"
 msgstr ""
 
-msgctxt "settings group"
-msgid "theme"
-msgstr ""
-
 msgctxt "fn"
 msgid "Languages"
 msgstr "Valodas"
-
-msgctxt "fh"
-msgid "Languages offered for new page variants, none for all"
-msgstr ""
-
-msgctxt "fn"
-msgid "Minimum search length"
-msgstr ""
-
-msgctxt "fh"
-msgid "Minimum number of characters of search terms"
-msgstr ""
 
 msgctxt "fn"
 msgid "Navigation depth"
@@ -2138,14 +2118,6 @@ msgstr ""
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
-
-msgctxt "fn"
-msgid "Stored versions"
-msgstr ""
-
-msgctxt "fh"
-msgid "Number of versions kept for each page, element and file"
 msgstr ""
 
 msgctxt "fn"

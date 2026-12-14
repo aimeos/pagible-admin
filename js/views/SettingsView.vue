@@ -89,11 +89,15 @@ export default {
       return Object.keys(this.edits).length > 0
     },
 
-    // core settings first, the other groups sorted by name
+    // core settings first, the other groups and the settings in each group sorted by name
     groups() {
       const groups = {}
       const items = [...this.items].sort((a, b) => {
-        return (b.group === 'core') - (a.group === 'core') || a.group.localeCompare(b.group)
+        return (
+          (b.group === 'core') - (a.group === 'core') ||
+          a.group.localeCompare(b.group) ||
+          this.label(a.field, a.key).localeCompare(this.label(b.field, b.key))
+        )
       })
 
       for (const item of items) {
@@ -400,8 +404,14 @@ export default {
   text-transform: capitalize;
 }
 
+/* alternating backgrounds show which fields belong to the same setting */
 .setting {
-  margin-bottom: 24px;
+  border-radius: 8px;
+  padding: 8px 16px 16px;
+}
+
+.setting:nth-of-type(even) {
+  background-color: rgba(var(--v-theme-on-surface), 0.04);
 }
 
 .setting-state {

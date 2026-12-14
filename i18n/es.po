@@ -1353,6 +1353,9 @@ msgstr "Solo elementos en %{lang}"
 msgid "Uncategorized"
 msgstr "Sin categoría"
 
+msgid "Saved, enter a new value to replace it"
+msgstr ""
+
 msgid "General"
 msgstr "General"
 
@@ -1568,9 +1571,6 @@ msgstr "Quitar ubicación"
 
 msgid "Value has invalid format"
 msgstr "El valor tiene un formato no válido"
-
-msgid "Saved, enter a new value to replace it"
-msgstr ""
 
 msgid "Insert before"
 msgstr "Insertar antes de"
@@ -2067,10 +2067,6 @@ msgid "main"
 msgstr "Imagen principal"
 
 msgctxt "settings group"
-msgid "admin"
-msgstr ""
-
-msgctxt "settings group"
 msgid "ai"
 msgstr ""
 
@@ -2078,25 +2074,9 @@ msgctxt "settings group"
 msgid "core"
 msgstr ""
 
-msgctxt "settings group"
-msgid "theme"
-msgstr ""
-
 msgctxt "fn"
 msgid "Languages"
 msgstr "Idiomas"
-
-msgctxt "fh"
-msgid "Languages offered for new page variants, none for all"
-msgstr ""
-
-msgctxt "fn"
-msgid "Minimum search length"
-msgstr ""
-
-msgctxt "fh"
-msgid "Minimum number of characters of search terms"
-msgstr ""
 
 msgctxt "fn"
 msgid "Navigation depth"
@@ -2122,14 +2102,6 @@ msgstr ""
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
-
-msgctxt "fn"
-msgid "Stored versions"
-msgstr ""
-
-msgctxt "fh"
-msgid "Number of versions kept for each page, element and file"
 msgstr ""
 
 msgctxt "fn"

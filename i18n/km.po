@@ -1312,6 +1312,9 @@ msgstr "តែធាតុជា %{lang}"
 msgid "Uncategorized"
 msgstr "មិនបានចាត់ថ្នាក់"
 
+msgid "Saved, enter a new value to replace it"
+msgstr ""
+
 msgid "General"
 msgstr "ទូទៅ"
 
@@ -1523,9 +1526,6 @@ msgstr "សម្អាតទីតាំង"
 
 msgid "Value has invalid format"
 msgstr "តម្លៃមានទម្រង់មិនត្រឹមត្រូវ"
-
-msgid "Saved, enter a new value to replace it"
-msgstr ""
 
 msgid "Insert before"
 msgstr "បញ្ចូលនៅពីមុខ"
@@ -2000,10 +2000,6 @@ msgid "main"
 msgstr "រូបភាពចម្បង"
 
 msgctxt "settings group"
-msgid "admin"
-msgstr ""
-
-msgctxt "settings group"
 msgid "ai"
 msgstr ""
 
@@ -2011,25 +2007,9 @@ msgctxt "settings group"
 msgid "core"
 msgstr ""
 
-msgctxt "settings group"
-msgid "theme"
-msgstr ""
-
 msgctxt "fn"
 msgid "Languages"
 msgstr "ភាសា"
-
-msgctxt "fh"
-msgid "Languages offered for new page variants, none for all"
-msgstr ""
-
-msgctxt "fn"
-msgid "Minimum search length"
-msgstr ""
-
-msgctxt "fh"
-msgid "Minimum number of characters of search terms"
-msgstr ""
 
 msgctxt "fn"
 msgid "Navigation depth"
@@ -2055,14 +2035,6 @@ msgstr ""
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
-
-msgctxt "fn"
-msgid "Stored versions"
-msgstr ""
-
-msgctxt "fh"
-msgid "Number of versions kept for each page, element and file"
 msgstr ""
 
 msgctxt "fn"

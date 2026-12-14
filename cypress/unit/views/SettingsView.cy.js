@@ -19,8 +19,8 @@ const item = (group, key, field, value, def, overridden = false) => ({
 })
 
 const items = () => [
-  item('core', 'cms.navdepth', { type: 'number', min: 1, max: 10, label: 'Navigation depth' }, 5, 2, true),
   item('core', 'cms.token', { type: 'string', secret: true, label: 'Token' }, false, false),
+  item('core', 'cms.navdepth', { type: 'number', min: 1, max: 10, label: 'Navigation depth' }, 5, 2, true),
   item(
     'ai',
     'cms.ai.write',
@@ -78,7 +78,7 @@ describe('SettingsView', () => {
       cy.get('.btn-save').should('be.disabled')
       cy.then(() => {
         expect(query.firstCall.args[0].fetchPolicy).to.equal('network-only')
-        expect(view.vm.items[0].field.type).to.equal('number')
+        expect(view.vm.items[1].field.type).to.equal('number')
       })
     })
   })
@@ -90,6 +90,10 @@ describe('SettingsView', () => {
       })
       cy.get('[data-group="core"]').should('be.visible')
       cy.get('[data-group="ai"]').should('not.be.visible')
+      // settings are sorted by their label
+      cy.get('[data-group="core"] [data-key]').then((list) => {
+        expect([...list].map((el) => el.dataset.key)).to.deep.equal(['cms.navdepth', 'cms.token'])
+      })
 
       cy.get('[data-tab="ai"]').click()
       cy.get('[data-group="ai"]').should('be.visible')

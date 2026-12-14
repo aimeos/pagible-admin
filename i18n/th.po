@@ -1310,6 +1310,9 @@ msgstr "เฉพาะองค์ประกอบในภาษา %{lang}"
 msgid "Uncategorized"
 msgstr "ไม่มีหมวดหมู่"
 
+msgid "Saved, enter a new value to replace it"
+msgstr ""
+
 msgid "General"
 msgstr "ทั่วไป"
 
@@ -1521,9 +1524,6 @@ msgstr "ล้างตำแหน่ง"
 
 msgid "Value has invalid format"
 msgstr "ค่ามีรูปแบบไม่ถูกต้อง"
-
-msgid "Saved, enter a new value to replace it"
-msgstr ""
 
 msgid "Insert before"
 msgstr "แทรกไว้ก่อนหน้า"
@@ -1998,10 +1998,6 @@ msgid "main"
 msgstr "รูปหลัก"
 
 msgctxt "settings group"
-msgid "admin"
-msgstr ""
-
-msgctxt "settings group"
 msgid "ai"
 msgstr ""
 
@@ -2009,25 +2005,9 @@ msgctxt "settings group"
 msgid "core"
 msgstr ""
 
-msgctxt "settings group"
-msgid "theme"
-msgstr ""
-
 msgctxt "fn"
 msgid "Languages"
 msgstr "ภาษา"
-
-msgctxt "fh"
-msgid "Languages offered for new page variants, none for all"
-msgstr ""
-
-msgctxt "fn"
-msgid "Minimum search length"
-msgstr ""
-
-msgctxt "fh"
-msgid "Minimum number of characters of search terms"
-msgstr ""
 
 msgctxt "fn"
 msgid "Navigation depth"
@@ -2053,14 +2033,6 @@ msgstr ""
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
-
-msgctxt "fn"
-msgid "Stored versions"
-msgstr ""
-
-msgctxt "fh"
-msgid "Number of versions kept for each page, element and file"
 msgstr ""
 
 msgctxt "fn"

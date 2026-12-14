@@ -1361,6 +1361,9 @@ msgstr "Μόνο στοιχεία σε %{lang}"
 msgid "Uncategorized"
 msgstr "Χωρίς κατηγορία"
 
+msgid "Saved, enter a new value to replace it"
+msgstr ""
+
 msgid "General"
 msgstr "Γενικά"
 
@@ -1577,9 +1580,6 @@ msgstr "Εκκαθάριση τοποθεσίας"
 
 msgid "Value has invalid format"
 msgstr "Η τιμή έχει μη έγκυρη μορφή"
-
-msgid "Saved, enter a new value to replace it"
-msgstr ""
 
 msgid "Insert before"
 msgstr "Εισαγωγή πριν"
@@ -2074,10 +2074,6 @@ msgid "main"
 msgstr "Κύρια εικόνα"
 
 msgctxt "settings group"
-msgid "admin"
-msgstr ""
-
-msgctxt "settings group"
 msgid "ai"
 msgstr ""
 
@@ -2085,25 +2081,9 @@ msgctxt "settings group"
 msgid "core"
 msgstr ""
 
-msgctxt "settings group"
-msgid "theme"
-msgstr ""
-
 msgctxt "fn"
 msgid "Languages"
 msgstr "Γλώσσες"
-
-msgctxt "fh"
-msgid "Languages offered for new page variants, none for all"
-msgstr ""
-
-msgctxt "fn"
-msgid "Minimum search length"
-msgstr ""
-
-msgctxt "fh"
-msgid "Minimum number of characters of search terms"
-msgstr ""
 
 msgctxt "fn"
 msgid "Navigation depth"
@@ -2129,14 +2109,6 @@ msgstr ""
 
 msgctxt "op"
 msgid "Source language"
-msgstr ""
-
-msgctxt "fn"
-msgid "Stored versions"
-msgstr ""
-
-msgctxt "fh"
-msgid "Number of versions kept for each page, element and file"
 msgstr ""
 
 msgctxt "fn"
