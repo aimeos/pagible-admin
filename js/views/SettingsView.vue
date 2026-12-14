@@ -73,19 +73,30 @@ export default {
     // fields reporting invalid values by field code
     errors: {},
     items: [],
+    // selected settings group
+    tab: null,
     loading: true,
     saving: false
   }),
 
   computed: {
+    // falls back to the first group if the selected one doesn't exist
+    activeTab() {
+      return this.tab in this.groups ? this.tab : Object.keys(this.groups)[0]
+    },
+
     dirty() {
       return Object.keys(this.edits).length > 0
     },
 
+    // core settings first, the other groups sorted by name
     groups() {
       const groups = {}
+      const items = [...this.items].sort((a, b) => {
+        return (b.group === 'core') - (a.group === 'core') || a.group.localeCompare(b.group)
+      })
 
-      for (const item of this.items) {
+      for (const item of items) {
         ;(groups[item.group] ||= []).push(item)
       }
 
@@ -121,12 +132,30 @@ export default {
   },
 
   mounted() {
+    // deep links like /settings#ai open the group
+    this.tab = this.$route?.hash.slice(1) || null
     this.load()
   },
 
   methods: {
+    // group contains unsaved values
+    changed(list) {
+      return list.some((item) => item.key in this.edits)
+    },
+
     composite(item) {
       return item.field.type === 'composite'
+    },
+
+    // group contains fields with invalid values, error codes are the key or key.code of composites
+    invalid(list) {
+      return list.some((item) => {
+        const codes = this.composite(item)
+          ? Object.keys(item.field.fields || {}).map((code) => item.key + '.' + code)
+          : [item.key]
+
+        return codes.some((code) => this.errors[code])
+      })
     },
 
     label(field, code) {
@@ -160,6 +189,11 @@ export default {
       } else {
         delete this.edits[item.key]
       }
+    },
+
+    select(group) {
+      this.tab = group
+      this.$router?.replace({ hash: '#' + group })
     },
 
     revert(item) {
@@ -226,7 +260,7 @@ export default {
 
   <v-main class="settings-view" :aria-label="$gettext('Settings')">
     <v-container>
-      <v-sheet class="box">
+      <v-sheet class="box scroll">
         <div class="toolbar">
           <p class="note">
             {{ $gettext('Published pages show the changes after their cache expired') }}
@@ -250,8 +284,32 @@ export default {
           {{ $gettext('No settings available') }}
         </p>
 
-        <section v-for="(list, group) in groups" :key="group" class="group" :data-group="group">
-          <h2 class="group-title">{{ $pgettext('settings group', group) }}</h2>
+        <v-tabs
+          v-if="items.length"
+          :model-value="activeTab"
+          @update:modelValue="select($event)"
+          class="subtabs"
+          show-arrows
+        >
+          <v-tab
+            v-for="(list, group) in groups"
+            :key="group"
+            :value="group"
+            :class="{ changed: changed(list), error: invalid(list) }"
+            :data-tab="group"
+          >
+            {{ $pgettext('settings group', group) }}
+          </v-tab>
+        </v-tabs>
+
+        <!-- v-show keeps hidden groups mounted, so their fields still report errors -->
+        <section
+          v-for="(list, group) in groups"
+          v-show="group === activeTab"
+          :key="group"
+          class="group"
+          :data-group="group"
+        >
 
           <div v-for="item in list" :key="item.key" class="setting" :data-key="item.key">
             <div class="setting-state">
@@ -334,14 +392,12 @@ export default {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
-.group + .group {
-  margin-top: 32px;
+.subtabs {
+  margin-bottom: 16px;
 }
 
-.group-title {
-  font-size: 1.25rem;
+.subtabs .v-tab {
   text-transform: capitalize;
-  margin-bottom: 16px;
 }
 
 .setting {

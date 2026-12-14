@@ -28,7 +28,7 @@ const items = () => [
       type: 'composite',
       label: 'write',
       fields: {
-        model: { type: 'string', label: 'Model' },
+        model: { type: 'string', label: 'Model', max: 5 },
         api_key: { type: 'string', secret: true, label: 'API key' }
       }
     },
@@ -83,8 +83,28 @@ describe('SettingsView', () => {
     })
   })
 
+  it('shows the groups as tabs with core first', () => {
+    mountSettings().then(() => {
+      cy.get('[data-tab]').then((tabs) => {
+        expect([...tabs].map((tab) => tab.dataset.tab)).to.deep.equal(['core', 'ai'])
+      })
+      cy.get('[data-group="core"]').should('be.visible')
+      cy.get('[data-group="ai"]').should('not.be.visible')
+
+      cy.get('[data-tab="ai"]').click()
+      cy.get('[data-group="ai"]').should('be.visible')
+      cy.get('[data-group="core"]').should('not.be.visible')
+
+      // unsaved and invalid values are flagged on the tab of their group
+      cy.get('[data-key="cms.ai.write"] [data-code="model"] textarea').type('-x')
+      cy.get('[data-tab="ai"]').should('have.class', 'changed').and('have.class', 'error')
+      cy.get('[data-tab="core"]').should('not.have.class', 'changed').and('not.have.class', 'error')
+    })
+  })
+
   it('never shows secrets and keeps saved ones unless replaced or removed', () => {
     mountSettings().then((view) => {
+      cy.get('[data-tab="ai"]').click()
       cy.get('[data-key="cms.ai.write"] [data-code="api_key"] input')
         .should('have.value', '')
         .and('have.attr', 'placeholder')
