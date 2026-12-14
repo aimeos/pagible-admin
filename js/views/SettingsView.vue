@@ -292,7 +292,7 @@ export default {
           v-if="items.length"
           :model-value="activeTab"
           @update:modelValue="select($event)"
-          class="subtabs"
+          class="subtabs tint-tabs"
           show-arrows
         >
           <v-tab
@@ -397,6 +397,7 @@ export default {
 }
 
 .subtabs {
+  border-radius: 8px;
   margin-bottom: 16px;
 }
 
@@ -411,11 +412,11 @@ export default {
 }
 
 /* a darker surface color: tinted in the light theme to avoid grey, darkened in the dark theme */
-.setting:nth-of-type(odd) {
+.setting:nth-of-type(even) {
   background-color: color-mix(in srgb, rgb(var(--v-theme-surface)) 94%, rgb(var(--v-theme-primary)));
 }
 
-.v-theme--dark .setting:nth-of-type(odd) {
+.v-theme--dark .setting:nth-of-type(even) {
   background-color: color-mix(in srgb, rgb(var(--v-theme-surface)) 60%, black);
 }
 
