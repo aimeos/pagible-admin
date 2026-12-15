@@ -421,6 +421,14 @@ export default {
           >
             <v-expansion-panel-title>
               <div class="element-title">{{ label(item.field, item.key) }}</div>
+              <v-btn
+                v-if="!readonly && overridden(item)"
+                @click.stop="reset(item)"
+                :title="$gettext('Reset to default')"
+                :icon="mdiUndoVariant"
+                class="btn-reset"
+                variant="text"
+              />
               <v-chip
                 :color="overridden(item) ? 'primary' : undefined"
                 class="state"
@@ -430,14 +438,6 @@ export default {
               >
                 {{ overridden(item) ? $gettext('Custom') : $gettext('Default') }}
               </v-chip>
-              <v-btn
-                v-if="!readonly && overridden(item)"
-                @click.stop="reset(item)"
-                :title="$gettext('Reset to default')"
-                :icon="mdiUndoVariant"
-                class="btn-reset"
-                variant="text"
-              />
             </v-expansion-panel-title>
 
             <v-expansion-panel-text eager>
@@ -511,11 +511,17 @@ export default {
   text-transform: capitalize;
 }
 
+/* changed panels have a wider start border, reserved so editing a setting doesn't shift the content */
 .v-expansion-panel {
-  border-inline-start: 3px solid transparent;
+  padding-inline-start: 2px;
 }
 
-.v-expansion-panel-title .element-title {
+.v-expansion-panel.changed {
+  padding-inline-start: 0;
+}
+
+.list .v-expansion-panel-title .element-title {
+  margin-inline-start: 16px;
   text-transform: capitalize;
 }
 
