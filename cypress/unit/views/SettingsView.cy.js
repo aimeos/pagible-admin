@@ -1,9 +1,20 @@
+import { h } from 'vue'
 import SettingsView from '../../../js/views/SettingsView.vue'
 import NumberField from '../../../js/fields/Number.vue'
 import StringField from '../../../js/fields/String.vue'
 import { useMessageStore, useUserStore, useViewStack } from '../../../js/stores'
 
 const stubs = {
+  // buttons emitting the filter values of the sidebar items
+  AsideList: {
+    props: ['content'],
+    emits: ['update:filter'],
+    render() {
+      return h('div', { class: 'aside-stub' }, this.content.flatMap((group) => group.items.map((item) => {
+        return h('button', { 'data-state': item.value.state ?? 'all', onClick: () => this.$emit('update:filter', { ...item.value }) }, item.count)
+      })))
+    }
+  },
   ListAppBar: { template: '<div><slot /></div>' },
   Navigation: { template: '<div />' }
 }
@@ -114,6 +125,30 @@ describe('SettingsView', () => {
       cy.get('[data-key="cms.navdepth"] .v-expansion-panel-title').click()
       cy.get('[data-key="cms.navdepth"] input').should('not.be.visible')
       cy.get('[data-key="cms.token"] input').should('be.visible')
+    })
+  })
+
+  it('filters the settings by state and search term', () => {
+    mountSettings().then(() => {
+      cy.get('.aside-stub button').then((buttons) => {
+        const counts = Object.fromEntries([...buttons].map((button) => [button.dataset.state, button.textContent]))
+        expect(counts).to.deep.equal({ all: '3', custom: '2', default: '1', unsaved: '0', invalid: '0' })
+      })
+
+      cy.get('[data-state="custom"]').click()
+      cy.get('[data-key="cms.navdepth"]').should('be.visible')
+      cy.get('[data-key="cms.token"]').should('not.be.visible')
+
+      // groups without matching settings are hidden
+      cy.get('[data-state="unsaved"]').click()
+      cy.get('[data-tab]').should('not.exist')
+      cy.contains('No matching settings').should('be.visible')
+
+      cy.get('[data-state="all"]').click()
+      cy.get('.search input').type('TOK')
+      cy.get('[data-tab]').should('have.length', 1)
+      cy.get('[data-key="cms.token"]').should('be.visible')
+      cy.get('[data-key="cms.navdepth"]').should('not.be.visible')
     })
   })
 

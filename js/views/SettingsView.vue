@@ -2,9 +2,20 @@
 
 <script>
 import gql from 'graphql-tag'
-import { mdiCheck, mdiDatabaseArrowDown, mdiRestore } from '@mdi/js'
+import {
+  mdiAlertCircleOutline,
+  mdiCheck,
+  mdiCogOutline,
+  mdiContentSaveEditOutline,
+  mdiDatabaseArrowDown,
+  mdiPencilOutline,
+  mdiPlaylistCheck,
+  mdiRestore
+} from '@mdi/js'
+import AsideList from '../components/AsideList.vue'
 import FieldRow from '../components/FieldRow.vue'
 import ListAppBar from '../components/ListAppBar.vue'
+import ListSearch from '../components/ListSearch.vue'
 import Navigation from '../components/Navigation.vue'
 import { commands, hint } from '../commands'
 import { fieldLabel } from '../field'
@@ -14,6 +25,9 @@ import { parseJson, safeParse } from '../json'
 
 // milliseconds the "saved" state is shown after saving
 const SAVED_DURATION = 1600
+
+// filter showing all settings
+const DEFAULTS = { state: null }
 
 const FIELDS = `
   group
@@ -58,8 +72,10 @@ export default {
   name: 'SettingsView',
 
   components: {
+    AsideList,
     FieldRow,
     ListAppBar,
+    ListSearch,
     Navigation
   },
 
@@ -72,6 +88,7 @@ export default {
     }))
 
     return {
+      DEFAULTS,
       messages: useMessageStore(),
       user: useUserStore(),
       viewStack: useViewStack(),
@@ -88,6 +105,8 @@ export default {
     edits: {},
     // fields reporting invalid values by field code
     errors: {},
+    // settings state shown, only kept while the panel is open as unsaved and invalid settings don't last
+    filter: { ...DEFAULTS },
     items: [],
     // expanded settings by group, all are expanded if the group isn't set
     open: {},
@@ -95,13 +114,32 @@ export default {
     tab: null,
     loading: true,
     saved: false,
-    saving: false
+    saving: false,
+    // search term matching the label or the key of the settings
+    term: ''
   }),
 
   computed: {
-    // falls back to the first group if the selected one doesn't exist
+    // falls back to the first shown group if the selected one doesn't exist or has no matching settings
     activeTab() {
-      return this.tab in this.groups ? this.tab : Object.keys(this.groups)[0]
+      return this.tab in this.shown ? this.tab : Object.keys(this.shown)[0]
+    },
+
+    aside() {
+      const count = (state) => this.items.filter((item) => this.is(item, state)).length
+
+      return [{
+        key: 'state',
+        title: this.$gettext('state'),
+        open: true,
+        items: [
+          { title: this.$gettext('All'), icon: mdiPlaylistCheck, value: DEFAULTS, count: this.items.length },
+          { title: this.$gettext('Custom'), icon: mdiPencilOutline, value: { state: 'custom' }, count: count('custom') },
+          { title: this.$gettext('Default'), icon: mdiCogOutline, value: { state: 'default' }, count: count('default') },
+          { title: this.$gettext('Unsaved'), icon: mdiContentSaveEditOutline, value: { state: 'unsaved' }, count: count('unsaved') },
+          { title: this.$gettext('Invalid'), icon: mdiAlertCircleOutline, value: { state: 'invalid' }, count: count('invalid') }
+        ]
+      }]
     },
 
     dirty() {
@@ -124,6 +162,13 @@ export default {
       }
 
       return groups
+    },
+
+    // groups with settings matching the filter and the search term
+    shown() {
+      return Object.fromEntries(
+        Object.entries(this.groups).filter(([, list]) => list.some((item) => this.matches(item)))
+      )
     },
 
     hasError() {
@@ -188,6 +233,17 @@ export default {
       })
     },
 
+    // setting is in the state used by the filter, NULL matches all settings
+    is(item, state) {
+      switch (state) {
+        case 'custom': return this.overridden(item)
+        case 'default': return !this.overridden(item)
+        case 'unsaved': return item.key in this.edits
+        case 'invalid': return this.invalid([item])
+        default: return true
+      }
+    },
+
     label(field, code) {
       return fieldLabel(field, code, this)
     },
@@ -205,6 +261,16 @@ export default {
       } finally {
         this.loading = false
       }
+    },
+
+    // setting is in the filtered state and its label or key contains the search term
+    matches(item) {
+      const term = (this.term || '').trim().toLowerCase()
+
+      return (
+        this.is(item, this.filter.state) &&
+        (!term || item.key.toLowerCase().includes(term) || this.label(item.field, item.key).toLowerCase().includes(term))
+      )
     },
 
     // the setting uses its own value instead of the configuration value
@@ -288,7 +354,7 @@ export default {
 </script>
 
 <template>
-  <ListAppBar :title="$gettext('Settings')" :aside="false">
+  <ListAppBar :title="$gettext('Settings')">
     <v-btn
       v-if="!readonly"
       @click="save()"
@@ -315,8 +381,14 @@ export default {
           {{ $gettext('No settings available') }}
         </p>
 
+        <ListSearch v-if="items.length" v-model="term" class="search" />
+
+        <p v-if="items.length && !activeTab" class="note">
+          {{ $gettext('No matching settings') }}
+        </p>
+
         <v-tabs
-          v-if="items.length"
+          v-if="activeTab"
           :model-value="activeTab"
           @update:modelValue="select($event)"
           class="subtabs"
@@ -324,7 +396,7 @@ export default {
           show-arrows
         >
           <v-tab
-            v-for="(list, group) in groups"
+            v-for="(list, group) in shown"
             :key="group"
             :value="group"
             :class="{ changed: changed(list), error: invalid(list) }"
@@ -351,6 +423,7 @@ export default {
             :key="item.key"
             :value="item.key"
             :class="{ changed: item.key in edits, error: invalid([item]) }"
+            v-show="matches(item)"
             :data-key="item.key"
           >
             <v-expansion-panel-title>
@@ -415,6 +488,13 @@ export default {
       </v-sheet>
     </v-container>
   </v-main>
+
+  <AsideList
+    :filter="filter"
+    :defaults="DEFAULTS"
+    :content="aside"
+    @update:filter="Object.assign(filter, $event)"
+  />
 </template>
 
 <style scoped>
@@ -424,6 +504,10 @@ export default {
 
 .note {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
+.search {
+  margin-bottom: 16px;
 }
 
 .subtabs {

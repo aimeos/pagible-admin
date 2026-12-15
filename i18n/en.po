@@ -2236,6 +2236,18 @@ msgctxt "editing interface"
 msgid "Editor"
 msgstr "Editor"
 
+msgid "state"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Unsaved"
+msgstr ""
+
+msgid "Invalid"
+msgstr ""
+
 msgid "Error fetching settings"
 msgstr ""
 
@@ -2249,10 +2261,10 @@ msgstr ""
 msgid "No settings available"
 msgstr ""
 
-msgid "Reset to default"
+msgid "No matching settings"
 msgstr ""
 
-msgid "Default"
+msgid "Reset to default"
 msgstr ""
 
 #~ msgid "Used by pages"
