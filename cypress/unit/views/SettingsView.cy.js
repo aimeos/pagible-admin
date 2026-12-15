@@ -4,7 +4,7 @@ import StringField from '../../../js/fields/String.vue'
 import { useMessageStore, useUserStore, useViewStack } from '../../../js/stores'
 
 const stubs = {
-  ListAppBar: { template: '<div />' },
+  ListAppBar: { template: '<div><slot /></div>' },
   Navigation: { template: '<div />' }
 }
 
@@ -103,6 +103,17 @@ describe('SettingsView', () => {
       cy.get('[data-key="cms.ai.write"] [data-code="model"] textarea').type('-x')
       cy.get('[data-tab="ai"]').should('have.class', 'changed').and('have.class', 'error')
       cy.get('[data-tab="core"]').should('not.have.class', 'changed').and('not.have.class', 'error')
+      // and on the setting itself
+      cy.get('[data-key="cms.ai.write"]').should('have.class', 'changed').and('have.class', 'error')
+    })
+  })
+
+  it('shows the settings expanded and collapses them', () => {
+    mountSettings().then(() => {
+      cy.get('[data-key="cms.navdepth"] input').should('be.visible')
+      cy.get('[data-key="cms.navdepth"] .v-expansion-panel-title').click()
+      cy.get('[data-key="cms.navdepth"] input').should('not.be.visible')
+      cy.get('[data-key="cms.token"] input').should('be.visible')
     })
   })
 

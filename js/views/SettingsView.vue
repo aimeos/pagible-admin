@@ -2,13 +2,18 @@
 
 <script>
 import gql from 'graphql-tag'
-import { mdiRestore } from '@mdi/js'
+import { mdiCheck, mdiDatabaseArrowDown, mdiRestore } from '@mdi/js'
 import FieldRow from '../components/FieldRow.vue'
 import ListAppBar from '../components/ListAppBar.vue'
 import Navigation from '../components/Navigation.vue'
+import { commands, hint } from '../commands'
 import { fieldLabel } from '../field'
+import { useShortcuts } from '../shortcuts'
 import { useMessageStore, useUserStore, useViewStack } from '../stores'
 import { parseJson, safeParse } from '../json'
+
+// milliseconds the "saved" state is shown after saving
+const SAVED_DURATION = 1600
 
 const FIELDS = `
   group
@@ -59,10 +64,21 @@ export default {
   },
 
   setup() {
+    useShortcuts((vm) => ({
+      // checked when the shortcut is looked up, so it follows permission changes
+      get save() {
+        return vm.readonly ? undefined : () => !vm.saveDisabled && !vm.saving && vm.save()
+      }
+    }))
+
     return {
       messages: useMessageStore(),
       user: useUserStore(),
       viewStack: useViewStack(),
+      commands,
+      hint,
+      mdiCheck,
+      mdiDatabaseArrowDown,
       mdiRestore
     }
   },
@@ -73,9 +89,12 @@ export default {
     // fields reporting invalid values by field code
     errors: {},
     items: [],
+    // expanded settings by group, all are expanded if the group isn't set
+    open: {},
     // selected settings group
     tab: null,
     loading: true,
+    saved: false,
     saving: false
   }),
 
@@ -111,6 +130,10 @@ export default {
       return Object.values(this.errors).some(Boolean)
     },
 
+    saveDisabled() {
+      return !this.dirty || this.hasError
+    },
+
     // users restricted to languages can never change the settings of the whole site
     readonly() {
       return !this.user.can('setting:save') || !this.user.unrestricted()
@@ -124,12 +147,15 @@ export default {
   },
 
   created() {
+    this.savedTimer = null
     this.entry = this.viewStack.base
     this.dirtySave = () => this.save()
     Object.assign(this.entry, { dirty: false, save: this.dirtySave })
   },
 
   beforeUnmount() {
+    clearTimeout(this.savedTimer)
+
     if (this.entry.save === this.dirtySave) {
       Object.assign(this.entry, { dirty: false, save: null })
     }
@@ -227,7 +253,11 @@ export default {
 
         this.items = response.data.saveCmsSettings.map(decode)
         this.edits = {}
-        this.messages.add(this.$gettext('Settings saved'), 'success')
+        this.messages.add(this.$gettext('Settings saved, published pages show the changes after their cache expired'), 'success')
+
+        clearTimeout(this.savedTimer)
+        this.saved = true
+        this.savedTimer = setTimeout(() => (this.saved = false), SAVED_DURATION)
         return true
       } catch (error) {
         this.messages.error(this.$gettext('Error saving settings'), error)
@@ -258,30 +288,27 @@ export default {
 </script>
 
 <template>
-  <ListAppBar :title="$gettext('Settings')" :aside="false" />
+  <ListAppBar :title="$gettext('Settings')" :aside="false">
+    <v-btn
+      v-if="!readonly"
+      @click="save()"
+      :loading="saving"
+      :title="$gettext('%{action} (%{keys})', { action: $gettext('Save'), keys: hint('save') })"
+      :aria-keyshortcuts="commands.save.aria"
+      :disabled="saveDisabled"
+      :variant="saveDisabled ? 'plain' : 'tonal'"
+      :color="saveDisabled ? '' : 'primary'"
+      :icon="saved ? mdiCheck : mdiDatabaseArrowDown"
+      :class="{ saved }"
+      class="btn-save"
+    />
+  </ListAppBar>
 
   <Navigation />
 
   <v-main class="settings-view" :aria-label="$gettext('Settings')">
     <v-container>
       <v-sheet class="box scroll">
-        <div class="save-bar">
-          <p class="note">
-            {{ $gettext('Published pages show the changes after their cache expired') }}
-          </p>
-          <v-btn
-            v-if="!readonly"
-            :disabled="!dirty || hasError"
-            :loading="saving"
-            @click="save()"
-            class="btn-save"
-            color="primary"
-            variant="flat"
-          >
-            {{ $gettext('Save') }}
-          </v-btn>
-        </div>
-
         <v-progress-linear v-if="loading" indeterminate />
 
         <p v-else-if="!items.length" class="note">
@@ -292,7 +319,8 @@ export default {
           v-if="items.length"
           :model-value="activeTab"
           @update:modelValue="select($event)"
-          class="subtabs tint-tabs"
+          class="subtabs"
+          align-tabs="center"
           show-arrows
         >
           <v-tab
@@ -307,16 +335,34 @@ export default {
         </v-tabs>
 
         <!-- v-show keeps hidden groups mounted, so their fields still report errors -->
-        <section
+        <v-expansion-panels
           v-for="(list, group) in groups"
           v-show="group === activeTab"
           :key="group"
-          class="group"
+          :model-value="open[group] ?? list.map((item) => item.key)"
+          @update:modelValue="open[group] = $event"
           :data-group="group"
+          class="list"
+          elevation="0"
+          multiple
         >
-
-          <div v-for="item in list" :key="item.key" class="setting" :data-key="item.key">
-            <div class="setting-state">
+          <v-expansion-panel
+            v-for="item in list"
+            :key="item.key"
+            :value="item.key"
+            :class="{ changed: item.key in edits, error: invalid([item]) }"
+            :data-key="item.key"
+          >
+            <v-expansion-panel-title>
+              <v-btn
+                v-if="!readonly && overridden(item)"
+                @click.stop="reset(item)"
+                :title="$gettext('Reset to default')"
+                :icon="mdiRestore"
+                class="btn-reset"
+                variant="text"
+              />
+              <div class="element-title">{{ label(item.field, item.key) }}</div>
               <v-chip
                 :color="overridden(item) ? 'primary' : undefined"
                 class="state"
@@ -326,54 +372,46 @@ export default {
               >
                 {{ overridden(item) ? $gettext('Custom') : $gettext('Default') }}
               </v-chip>
-              <v-btn
-                v-if="!readonly && overridden(item)"
-                :title="$gettext('Reset to default')"
-                :icon="mdiRestore"
-                @click="reset(item)"
-                class="btn-reset"
-                density="comfortable"
-                variant="text"
-              />
-            </div>
+            </v-expansion-panel-title>
 
-            <fieldset v-if="composite(item)" class="composite">
-              <legend class="label">{{ label(item.field, item.key) }}</legend>
+            <v-expansion-panel-text eager>
+              <template v-if="composite(item)">
+                <div
+                  v-for="(field, code) in item.field.fields"
+                  :key="code"
+                  class="item"
+                  :data-code="code"
+                >
+                  <FieldRow
+                    :field="field"
+                    :code="item.key + '.' + code"
+                    :label="label(field, code)"
+                    :modelValue="value(item)?.[code]"
+                    :readonly="readonly"
+                    :dirty="item.key in edits"
+                    @update:modelValue="update(item, $event, code)"
+                    @error="errors[item.key + '.' + code] = $event"
+                    @revert="revert(item)"
+                  />
+                </div>
+              </template>
 
-              <div
-                v-for="(field, code) in item.field.fields"
-                :key="code"
-                class="field"
-                :data-code="code"
-              >
+              <div v-else class="item single">
                 <FieldRow
-                  :field="field"
-                  :code="item.key + '.' + code"
-                  :label="label(field, code)"
-                  :modelValue="value(item)?.[code]"
+                  :field="item.field"
+                  :code="item.key"
+                  :label="label(item.field, item.key)"
+                  :modelValue="value(item)"
                   :readonly="readonly"
                   :dirty="item.key in edits"
-                  @update:modelValue="update(item, $event, code)"
-                  @error="errors[item.key + '.' + code] = $event"
+                  @update:modelValue="update(item, $event)"
+                  @error="errors[item.key] = $event"
                   @revert="revert(item)"
                 />
               </div>
-            </fieldset>
-
-            <FieldRow
-              v-else
-              :field="item.field"
-              :code="item.key"
-              :label="label(item.field, item.key)"
-              :modelValue="value(item)"
-              :readonly="readonly"
-              :dirty="item.key in edits"
-              @update:modelValue="update(item, $event)"
-              @error="errors[item.key] = $event"
-              @revert="revert(item)"
-            />
-          </div>
-        </section>
+            </v-expansion-panel-text>
+          </v-expansion-panel>
+        </v-expansion-panels>
       </v-sheet>
     </v-container>
   </v-main>
@@ -384,20 +422,11 @@ export default {
   overflow-y: auto;
 }
 
-.save-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
 .note {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .subtabs {
-  border-radius: 8px;
   margin-bottom: 16px;
 }
 
@@ -405,46 +434,24 @@ export default {
   text-transform: capitalize;
 }
 
-/* alternating backgrounds show which fields belong to the same setting */
-.setting {
-  border-radius: 8px;
-  padding: 8px 16px 16px;
+.v-expansion-panel {
+  border-inline-start: 3px solid transparent;
 }
 
-/* a darker surface color: tinted in the light theme to avoid grey, darkened in the dark theme */
-.setting:nth-of-type(even) {
-  background-color: color-mix(in srgb, rgb(var(--v-theme-surface)) 94%, rgb(var(--v-theme-primary)));
-}
-
-.v-theme--dark .setting:nth-of-type(even) {
-  background-color: color-mix(in srgb, rgb(var(--v-theme-surface)) 60%, black);
-}
-
-.setting-state {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  min-height: 36px;
-}
-
-.composite {
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.2);
-  border-radius: 4px;
-  padding: 8px 16px 16px;
-}
-
-.composite .field + .field {
-  margin-top: 16px;
-}
-
-.label {
-  font-weight: bold;
+.v-expansion-panel-title .element-title {
   text-transform: capitalize;
-  margin-bottom: 4px;
 }
 
-legend.label {
-  padding: 0 4px;
+.v-expansion-panel-title .state {
+  margin-inline-start: 8px;
+}
+
+.item {
+  padding: 8px 0;
+}
+
+/* the panel title is the label of settings with a single field and its reset button reverts them */
+.single > :deep(.label) {
+  display: none;
 }
 </style>
