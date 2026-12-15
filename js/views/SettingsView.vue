@@ -207,8 +207,6 @@ export default {
   },
 
   mounted() {
-    // deep links like /settings#ai open the group
-    this.tab = this.$route?.hash.slice(1) || null
     this.load()
   },
 
@@ -285,11 +283,6 @@ export default {
       } else {
         delete this.edits[item.key]
       }
-    },
-
-    select(group) {
-      this.tab = group
-      this.$router?.replace({ hash: '#' + group })
     },
 
     revert(item) {
@@ -390,7 +383,7 @@ export default {
         <v-tabs
           v-if="activeTab"
           :model-value="activeTab"
-          @update:modelValue="select($event)"
+          @update:modelValue="tab = $event"
           class="subtabs"
           align-tabs="center"
           show-arrows
