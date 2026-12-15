@@ -10,7 +10,7 @@ import {
   mdiDatabaseArrowDown,
   mdiPencilOutline,
   mdiPlaylistCheck,
-  mdiRestore
+  mdiUndoVariant
 } from '@mdi/js'
 import AsideList from '../components/AsideList.vue'
 import FieldRow from '../components/FieldRow.vue'
@@ -96,7 +96,7 @@ export default {
       hint,
       mdiCheck,
       mdiDatabaseArrowDown,
-      mdiRestore
+      mdiUndoVariant
     }
   },
 
@@ -420,14 +420,6 @@ export default {
             :data-key="item.key"
           >
             <v-expansion-panel-title>
-              <v-btn
-                v-if="!readonly && overridden(item)"
-                @click.stop="reset(item)"
-                :title="$gettext('Reset to default')"
-                :icon="mdiRestore"
-                class="btn-reset"
-                variant="text"
-              />
               <div class="element-title">{{ label(item.field, item.key) }}</div>
               <v-chip
                 :color="overridden(item) ? 'primary' : undefined"
@@ -438,6 +430,16 @@ export default {
               >
                 {{ overridden(item) ? $gettext('Custom') : $gettext('Default') }}
               </v-chip>
+              <!-- takes the free space, so the reset button sits next to the expand icon -->
+              <v-spacer />
+              <v-btn
+                v-if="!readonly && overridden(item)"
+                @click.stop="reset(item)"
+                :title="$gettext('Reset to default')"
+                :icon="mdiUndoVariant"
+                class="btn-reset"
+                variant="text"
+              />
             </v-expansion-panel-title>
 
             <v-expansion-panel-text eager>
