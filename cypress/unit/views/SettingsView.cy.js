@@ -122,7 +122,7 @@ describe('SettingsView', () => {
   it('shows the settings expanded and collapses them', () => {
     mountSettings().then(() => {
       cy.get('[data-key="cms.navdepth"] input').should('be.visible')
-      cy.get('[data-key="cms.navdepth"] .v-expansion-panel-title').click()
+      cy.get('[data-key="cms.navdepth"] .v-expansion-panel-title').click('left')
       cy.get('[data-key="cms.navdepth"] input').should('not.be.visible')
       cy.get('[data-key="cms.token"] input').should('be.visible')
     })

@@ -430,8 +430,6 @@ export default {
               >
                 {{ overridden(item) ? $gettext('Custom') : $gettext('Default') }}
               </v-chip>
-              <!-- takes the free space, so the reset button sits next to the expand icon -->
-              <v-spacer />
               <v-btn
                 v-if="!readonly && overridden(item)"
                 @click.stop="reset(item)"
