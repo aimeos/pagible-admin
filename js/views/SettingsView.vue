@@ -511,15 +511,6 @@ export default {
   text-transform: capitalize;
 }
 
-/* changed panels have a wider start border, reserved so editing a setting doesn't shift the content */
-.v-expansion-panel {
-  padding-inline-start: 2px;
-}
-
-.v-expansion-panel.changed {
-  padding-inline-start: 0;
-}
-
 .list .v-expansion-panel-title .element-title {
   margin-inline-start: 16px;
   text-transform: capitalize;
