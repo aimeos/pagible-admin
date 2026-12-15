@@ -108,7 +108,7 @@ export default {
     // settings state shown, only kept while the panel is open as unsaved and invalid settings don't last
     filter: { ...DEFAULTS },
     items: [],
-    // expanded settings by group, all are expanded if the group isn't set
+    // expanded settings by group, all are closed after loading
     open: {},
     // selected settings group
     tab: null,
@@ -404,8 +404,7 @@ export default {
           v-for="(list, group) in groups"
           v-show="group === activeTab"
           :key="group"
-          :model-value="open[group] ?? list.map((item) => item.key)"
-          @update:modelValue="open[group] = $event"
+          v-model="open[group]"
           :data-group="group"
           class="list"
           elevation="0"

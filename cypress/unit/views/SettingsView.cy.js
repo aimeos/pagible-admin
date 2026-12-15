@@ -49,6 +49,9 @@ const items = () => [
   )
 ]
 
+// settings are closed after loading
+const expand = (key) => cy.get(`[data-key="${key}"] .v-expansion-panel-title`).click('left')
+
 function mountSettings(apollo = {}, perms = { 'setting:view': true, 'setting:save': true }, me = {}) {
   return cy
     .mount(SettingsView, {
@@ -111,6 +114,7 @@ describe('SettingsView', () => {
       cy.get('[data-group="core"]').should('not.be.visible')
 
       // unsaved and invalid values are flagged on the tab of their group
+      expand('cms.ai.write')
       cy.get('[data-key="cms.ai.write"] [data-code="model"] textarea').type('-x')
       cy.get('[data-tab="ai"]').should('have.class', 'changed').and('have.class', 'error')
       cy.get('[data-tab="core"]').should('not.have.class', 'changed').and('not.have.class', 'error')
@@ -119,12 +123,14 @@ describe('SettingsView', () => {
     })
   })
 
-  it('shows the settings expanded and collapses them', () => {
+  it('shows the settings closed and expands them', () => {
     mountSettings().then(() => {
-      cy.get('[data-key="cms.navdepth"] input').should('be.visible')
-      cy.get('[data-key="cms.navdepth"] .v-expansion-panel-title').click('left')
       cy.get('[data-key="cms.navdepth"] input').should('not.be.visible')
-      cy.get('[data-key="cms.token"] input').should('be.visible')
+      expand('cms.navdepth')
+      cy.get('[data-key="cms.navdepth"] input').should('be.visible')
+      cy.get('[data-key="cms.token"] input').should('not.be.visible')
+      expand('cms.navdepth')
+      cy.get('[data-key="cms.navdepth"] input').should('not.be.visible')
     })
   })
 
@@ -155,6 +161,7 @@ describe('SettingsView', () => {
   it('never shows secrets and keeps saved ones unless replaced or removed', () => {
     mountSettings().then((view) => {
       cy.get('[data-tab="ai"]').click()
+      expand('cms.ai.write')
       cy.get('[data-key="cms.ai.write"] [data-code="api_key"] input')
         .should('have.value', '')
         .and('have.attr', 'placeholder')
@@ -177,6 +184,7 @@ describe('SettingsView', () => {
     const mutate = cy.stub().resolves({ data: { saveCmsSettings: items() } })
 
     mountSettings({ mutate }).then((view) => {
+      expand('cms.token')
       cy.get('[data-key="cms.token"] input').type('secret')
       cy.get('[data-key="cms.navdepth"] .btn-reset').click()
       cy.get('[data-key="cms.navdepth"] .state').should('contain', 'Default')
@@ -198,6 +206,7 @@ describe('SettingsView', () => {
     const mutate = cy.stub().rejects(new Error('invalid'))
 
     mountSettings({ mutate }).then((view) => {
+      expand('cms.token')
       cy.get('[data-key="cms.token"] input').type('secret')
       cy.get('.btn-save').click()
 
